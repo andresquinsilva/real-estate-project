@@ -1,0 +1,4 @@
+CLIENT_NO,FIRST_NAME,LAST_NAME,PHONE,EMAIL,PREFERRED_CITY,BUDGET_MIN,BUDGET_MAX,AGENT_STAFF_NO
+5001,Lucas,Brown,416-555-0301,lucas.brown@example.com,Toronto,600000,800000,1001
+5002,Emma,Harris,416-555-0302,emma.harris@example.com,Toronto,500000,700000,1002
+5003,Oliver,Martin,416-555-0303,oliver.martin@example.com,Mississauga,700000,950000,1003
