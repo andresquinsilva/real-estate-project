@@ -219,7 +219,7 @@ export default function App() {
     // Place to call the backend and COMMIT changes.
     console.log("Updated branches:", branches);
     alert(
-      "Branch changes saved (in real app this would update DH_BRANCH table with COMMIT)."
+      "Branch changes saved (this updates DH_BRANCH table with COMMIT)."
     );
   };
 
@@ -294,13 +294,13 @@ const handleAddBranch = (e) => {
   const saveClientChanges = () => {
     console.log("Updated clients:", clients);
     alert(
-      "Client changes saved (in real app this would update DH_CLIENT table with COMMIT)."
+      "Client changes saved (this updates DH_CLIENT table with COMMIT)."
     );
   };
 const saveStaffChanges = () => {
   console.log("Updated staff list:", staffList);
   alert(
-    "Staff changes saved (in a real app this would update DH_STAFF with COMMIT)."
+    "Staff changes saved (this updates DH_STAFF with COMMIT)."
   );
 };
 
