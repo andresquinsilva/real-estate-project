@@ -111,6 +111,16 @@ export default function App() {
   const [branchNoLookup, setBranchNoLookup] = useState("");
   const [foundBranch, setFoundBranch] = useState(null);
 
+  // New Branch form
+  const [newBranchForm, setNewBranchForm] = useState({
+  branchNo: "",
+  street: "",
+  city: "",
+  postcode: "",
+  phone: "",
+  manager: "",
+});
+
   // CLIENT REGISTER FORM
   const [clientForm, setClientForm] = useState({
     firstName: "",
@@ -119,7 +129,6 @@ export default function App() {
     phoneMobile: "",
     preferredBranchNo: "",
   });
-
 
 
   // Generic helpers
@@ -207,12 +216,52 @@ export default function App() {
 
   // Save Branch Changes
   const saveBranchChanges = () => {
-    // In a real app this is where you'd call the backend and COMMIT changes.
+    // Place to call the backend and COMMIT changes.
     console.log("Updated branches:", branches);
     alert(
       "Branch changes saved (in real app this would update DH_BRANCH table with COMMIT)."
     );
   };
+
+  // Add-branch form change handler
+const handleNewBranchChange = (e) => {
+  const { name, value } = e.target;
+  setNewBranchForm((prev) => ({ ...prev, [name]: value }));
+};
+
+// Add a new branch from the manage section
+const handleAddBranch = (e) => {
+  e.preventDefault();
+
+  if (!newBranchForm.branchNo) {
+    alert("Please enter a Branch No. for the new branch.");
+    return;
+  }
+
+  // prevent duplicates
+  const exists = branches.some(
+    (b) => b.branchNo.toUpperCase() === newBranchForm.branchNo.toUpperCase()
+  );
+  if (exists) {
+    alert(`Branch ${newBranchForm.branchNo} already exists.`);
+    return;
+  }
+
+  setBranches((prev) => [...prev, newBranchForm]);
+
+  alert("New branch added!");
+
+  // reset mini-form
+  setNewBranchForm({
+    branchNo: "",
+    street: "",
+    city: "",
+    postcode: "",
+    phone: "",
+    manager: "",
+  });
+};
+
 
   // Client Reigster
   const handleRegisterClient = (e) => {
@@ -502,153 +551,207 @@ const saveStaffChanges = () => {
   );
 
 // Branch
-  const renderBranchSection = () => (
-    <div className="section-card">
-      <div className="section-header">
-        <h2>Branch</h2>
-        <div className="subnav">
-          <button
-            className={
-              branchView === "identify" ? "subnav-btn active" : "subnav-btn"
-            }
-            onClick={() => setBranchView("identify")}
-          >
-            Identify Branch Address
-          </button>
-          <button
-            className={
-              branchView === "manage" ? "subnav-btn active" : "subnav-btn"
-            }
-            onClick={() => setBranchView("manage")}
-          >
-            List & Update Branches
-          </button>
-        </div>
+const renderBranchSection = () => (
+  <div className="section-card">
+    <div className="section-header">
+      <h2>Branch</h2>
+      <div className="subnav">
+        <button
+          className={
+            branchView === "identify" ? "subnav-btn active" : "subnav-btn"
+          }
+          onClick={() => setBranchView("identify")}
+        >
+          Identify Branch Address
+        </button>
+        <button
+          className={
+            branchView === "manage" ? "subnav-btn active" : "subnav-btn"
+          }
+          onClick={() => setBranchView("manage")}
+        >
+          List & Update Branches
+        </button>
       </div>
-
-      {branchView === "identify" && (
-        <div className="identify-branch">
-          <form className="form-inline branch-identify-form" onSubmit={handleFindBranch}>
-            <label>Enter Branch No.</label>
-            <input
-              value={branchNoLookup}
-              onChange={(e) => setBranchNoLookup(e.target.value)}
-              placeholder="e.g. B002"
-            />
-            <button type="submit" className="btn primary">
-              Find Address
-            </button>
-          </form>
-
-          {foundBranch && (
-            <div className="result-card">
-              <h3>Branch {foundBranch.branchNo}</h3>
-              <p>
-                <strong>Street + City:</strong>{" "}
-                {foundBranch.street}, {foundBranch.city}
-              </p>
-              <p>
-                <strong>Postcode:</strong> {foundBranch.postcode}
-              </p>
-              <p>
-                <strong>Phone:</strong> {foundBranch.phone}
-              </p>
-              <p>
-                <strong>Manager:</strong> {foundBranch.manager}
-              </p>
-            </div>
-          )}
-
-          {!foundBranch && branchNoLookup && (
-            <p className="hint">
-              No branch found for <strong>{branchNoLookup}</strong>.
-            </p>
-          )}
-        </div>
-      )}
-
-      {branchView === "manage" && (
-        <div className="branch-manage-form">
-          <h3>Branch List</h3>
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Branch No.</th>
-                  <th>Street</th>
-                  <th>City</th>
-                  <th>Postcode</th>
-                  <th>Phone</th>
-                  <th>Manager</th>
-                </tr>
-              </thead>
-              <tbody>
-                {branches.map((b) => (
-                  <tr key={b.branchNo}>
-                    <td>
-                      <input value={b.branchNo} disabled />
-                    </td>
-                    <td>
-                      <input
-                        value={b.street}
-                        onChange={(e) =>
-                          updateBranchField(b.branchNo, "street", e.target.value)
-                        }
-                      />
-                    </td>
-                    <td>
-                      <input
-                        value={b.city}
-                        onChange={(e) =>
-                          updateBranchField(b.branchNo, "city", e.target.value)
-                        }
-                      />
-                    </td>
-                    <td>
-                      <input
-                        value={b.postcode}
-                        onChange={(e) =>
-                          updateBranchField(
-                            b.branchNo,
-                            "postcode",
-                            e.target.value
-                          )
-                        }
-                      />
-                    </td>
-                    <td>
-                      <input
-                        value={b.phone}
-                        onChange={(e) =>
-                          updateBranchField(b.branchNo, "phone", e.target.value)
-                        }
-                      />
-                    </td>
-                    <td>
-                      <input
-                        value={b.manager}
-                        onChange={(e) =>
-                          updateBranchField(
-                            b.branchNo,
-                            "manager",
-                            e.target.value
-                          )
-                        }
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <br></br>
-          <button className="btn primary" onClick={saveBranchChanges}>
-            Save Branch Changes
-          </button>
-        </div>
-      )}
     </div>
-  );
+
+    {branchView === "identify" && (
+      <div className="identify-branch">
+        <form
+          className="form-inline branch-identify-form"
+          onSubmit={handleFindBranch}
+        >
+          <label>Enter Branch No.</label>
+          <input
+            value={branchNoLookup}
+            onChange={(e) => setBranchNoLookup(e.target.value)}
+            placeholder="e.g. B002"
+          />
+          <button type="submit" className="btn primary">
+            Find Address
+          </button>
+        </form>
+
+        {foundBranch && (
+          <div className="result-card">
+            <h3>Branch {foundBranch.branchNo}</h3>
+            <p>
+              <strong>Street + City:</strong>{" "}
+              {foundBranch.street}, {foundBranch.city}
+            </p>
+            <p>
+              <strong>Postcode:</strong> {foundBranch.postcode}
+            </p>
+            <p>
+              <strong>Phone:</strong> {foundBranch.phone}
+            </p>
+            <p>
+              <strong>Manager:</strong> {foundBranch.manager}
+            </p>
+          </div>
+        )}
+
+        {!foundBranch && branchNoLookup && (
+          <p className="hint">
+            No branch found for <strong>{branchNoLookup}</strong>.
+          </p>
+        )}
+      </div>
+    )}
+
+    {branchView === "manage" && (
+      <div className="branch-manage-form">
+        <h3>Branch List</h3>
+
+        {/* 🔹 Add Branch mini-form */}
+        <form
+          className="form-inline"
+          onSubmit={handleAddBranch}
+          style={{ marginBottom: "12px" }}
+        >
+          <input
+            name="branchNo"
+            placeholder="Branch No (e.g. B003)"
+            value={newBranchForm.branchNo}
+            onChange={handleNewBranchChange}
+          />
+          <input
+            name="street"
+            placeholder="Street"
+            value={newBranchForm.street}
+            onChange={handleNewBranchChange}
+          />
+          <input
+            name="city"
+            placeholder="City"
+            value={newBranchForm.city}
+            onChange={handleNewBranchChange}
+          />
+          <input
+            name="postcode"
+            placeholder="Postcode"
+            value={newBranchForm.postcode}
+            onChange={handleNewBranchChange}
+          />
+          <input
+            name="phone"
+            placeholder="Phone"
+            value={newBranchForm.phone}
+            onChange={handleNewBranchChange}
+          />
+          <input
+            name="manager"
+            placeholder="Manager"
+            value={newBranchForm.manager}
+            onChange={handleNewBranchChange}
+          />
+
+          <button type="submit" className="btn primary">
+            Add Branch
+          </button>
+        </form>
+
+        <div className="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Branch No.</th>
+                <th>Street</th>
+                <th>City</th>
+                <th>Postcode</th>
+                <th>Phone</th>
+                <th>Manager</th>
+              </tr>
+            </thead>
+            <tbody>
+              {branches.map((b) => (
+                <tr key={b.branchNo}>
+                  <td>
+                    <input value={b.branchNo} disabled />
+                  </td>
+                  <td>
+                    <input
+                      value={b.street}
+                      onChange={(e) =>
+                        updateBranchField(b.branchNo, "street", e.target.value)
+                      }
+                    />
+                  </td>
+                  <td>
+                    <input
+                      value={b.city}
+                      onChange={(e) =>
+                        updateBranchField(b.branchNo, "city", e.target.value)
+                      }
+                    />
+                  </td>
+                  <td>
+                    <input
+                      value={b.postcode}
+                      onChange={(e) =>
+                        updateBranchField(
+                          b.branchNo,
+                          "postcode",
+                          e.target.value
+                        )
+                      }
+                    />
+                  </td>
+                  <td>
+                    <input
+                      value={b.phone}
+                      onChange={(e) =>
+                        updateBranchField(b.branchNo, "phone", e.target.value)
+                      }
+                    />
+                  </td>
+                  <td>
+                    <input
+                      value={b.manager}
+                      onChange={(e) =>
+                        updateBranchField(
+                          b.branchNo,
+                          "manager",
+                          e.target.value
+                        )
+                      }
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <br />
+        <button className="btn primary" onClick={saveBranchChanges}>
+          Save Branch Changes
+        </button>
+      </div>
+    )}
+  </div>
+);
+
 // Client
   const renderClientSection = () => (
     <div className="section-card">
@@ -811,7 +914,7 @@ const saveStaffChanges = () => {
       )}
     </div>
   );
-  // Login
+// Login
   const renderLoginPage = () => (
   <div
     className="login-page"
